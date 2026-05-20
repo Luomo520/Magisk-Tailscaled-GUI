@@ -10,6 +10,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: 1. 拉取代码
@@ -48,8 +50,23 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
 
-      - name: 7. 上传 APK
-        uses: actions/upload-artifact@v4
+      - name: 7. 获取短 commit hash
+        id: vars
+        run: echo "short_sha=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+
+      - name: 8. 创建/更新 Pre-release
+        uses: ncipollo/release-action@v1
         with:
-          name: TailControl
-          path: app/build/outputs/apk/release/*.apk
+          tag: "latest-build"                    # 固定的 tag 名
+          name: "最新构建 - commit ${{ steps.vars.outputs.short_sha }}"
+          body: |
+            ## 自动构建版本
+            - Commit: ${{ github.sha }}
+            - 构建时间: ${{ github.event.repository.updated_at }}
+          artifacts: "app/build/outputs/apk/release/*.apk"
+          prerelease: true
+          allowUpdates: true                     # 允许更新已有的 Release
+          omitBodyDuringUpdate: false            # 更新时保留新的 body
+          omitNameDuringUpdate: false            # 更新时更新名称
+          replacesArtifacts: true                # 替换旧的 APK
+          token: ${{ secrets.GITHUB_TOKEN }}
