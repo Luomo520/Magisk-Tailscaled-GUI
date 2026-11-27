@@ -35,7 +35,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,9 +55,8 @@ fun HomeScreen(
     Scaffold(
         containerColor = MiuixTheme.colorScheme.surface,
         topBar = {
-            TopAppBar(
+            SmallTopAppBar(
                 title = stringResource(R.string.app_name),
-                largeTitle = stringResource(R.string.app_name),
                 subtitle = stringResource(R.string.home_subtitle),
                 actions = {
                     IconButton(onClick = onOpenAccounts) {
@@ -77,7 +76,7 @@ fun HomeScreen(
         ) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 28.dp),
+                contentPadding = PaddingValues(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 28.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 if (undismissedHealthCheck.isNotEmpty()) {
