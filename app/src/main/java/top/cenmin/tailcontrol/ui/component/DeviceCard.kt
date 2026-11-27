@@ -15,7 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.sp
 import top.cenmin.tailcontrol.R
 import top.cenmin.tailcontrol.core.model.TailscaleDevice
@@ -53,7 +55,7 @@ fun DeviceCard(
         onClick = onClick,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Canvas(Modifier.size(10.dp)) {
@@ -64,12 +66,20 @@ fun DeviceCard(
                 Text(
                     device.name,
                     fontSize = 16.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     color = MiuixTheme.colorScheme.onSurface,
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         "IP: $ipText",
+                        modifier = Modifier.weight(1f),
                         fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = MiuixTheme.colorScheme.onSurfaceSecondary,
                     )
                     Spacer(Modifier.width(2.dp))
@@ -77,7 +87,10 @@ fun DeviceCard(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         "· ${device.os}",
+                        modifier = Modifier.widthIn(max = 84.dp),
                         fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
                 }
@@ -85,6 +98,8 @@ fun DeviceCard(
                     Text(
                         "${stringResource(R.string.last_seen)}: ${device.lastSeen.toLocalTime()}",
                         fontSize = 12.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
                 }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -19,25 +20,22 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DividerDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,12 +47,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.cenmin.tailcontrol.BuildConfig
 import top.cenmin.tailcontrol.R
 import androidx.compose.foundation.layout.width
+import top.cenmin.tailcontrol.ui.component.CompactOutlinedButton
+import top.cenmin.tailcontrol.ui.component.CompactPageHeader
 import top.cenmin.tailcontrol.ui.component.UpdateDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,9 +98,8 @@ fun SettingsScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.tailscale_settings)) }) },
         floatingActionButton = {
-            FloatingActionButton(onClick = viewModel::save) {
+            SmallFloatingActionButton(onClick = viewModel::save) {
                 Icon(Icons.Filled.Save, contentDescription = stringResource(R.string.save))
             }
         },
@@ -108,17 +108,22 @@ fun SettingsScreen(
         Column(
             Modifier
                 .padding(padding)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState())
                 .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Spacer(Modifier.height(4.dp))
+            CompactPageHeader(title = stringResource(R.string.tailscale_settings))
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
 
             // User info card
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Row(
-                    Modifier.padding(16.dp).fillMaxWidth(),
+                    Modifier.padding(14.dp).fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -139,7 +144,9 @@ fun SettingsScreen(
                             )
                         }
                     }
-                    Button(onClick = onOpenAccounts) { Text(stringResource(R.string.manage)) }
+                    CompactOutlinedButton(onClick = onOpenAccounts, modifier = Modifier.width(84.dp)) {
+                        Text(stringResource(R.string.manage), maxLines = 1)
+                    }
                 }
             }
 
@@ -179,21 +186,23 @@ fun SettingsScreen(
 
             // Free-form fields
             ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedTextField(
                         value = ui.settings.customName,
                         onValueChange = { v -> viewModel.update { it.copy(customName = v) } },
                         label = { Text("${stringResource(R.string.hostname_set)} (--hostname)") },
                         placeholder = { Text(stringResource(R.string.hostname_set_descripe)) },
                         singleLine = true,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
                     )
                     OutlinedTextField(
                         value = ui.settings.customParams,
                         onValueChange = { v -> viewModel.update { it.copy(customParams = v) } },
                         label = { Text(stringResource(R.string.custom_parameters)) },
-                        placeholder = { Text("--webclient --update-check=false") },
-                        modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text("--webclient --update-check=false", maxLines = 1) },
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        minLines = 1,
+                        maxLines = 2,
                     )
                 }
             }
@@ -201,7 +210,7 @@ fun SettingsScreen(
             // SSH server (advertise self as Tailscale SSH server)
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Row(
-                    Modifier.padding(16.dp).fillMaxWidth(),
+                    Modifier.padding(14.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -284,7 +293,7 @@ fun SettingsScreen(
             // Dynamic color
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Row(
-                    Modifier.padding(16.dp).fillMaxWidth(),
+                    Modifier.padding(14.dp).fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -380,8 +389,9 @@ fun SettingsScreen(
                     }
                 }
             }
-            Spacer(Modifier.height(80.dp))
+            Spacer(Modifier.height(96.dp))
         }
+    }
     }
 
     if (ui.saveError != null) {
@@ -416,11 +426,17 @@ fun SettingsScreen(
 @Composable
 private fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        Modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Checkbox(checked = checked, onCheckedChange = onChange)
-        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -447,17 +463,23 @@ private fun BinaryRow(name: String, path: String) {
 
 @Composable
 private fun PickerRow(label: String, valuePreview: String, onClick: () -> Unit) {
-    ListItem(
-        headlineContent = { Text(label) },
-        supportingContent = {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 valuePreview,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodySmall,
             )
-        },
-        trailingContent = { Icon(Icons.Filled.ChevronRight, contentDescription = null) },
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-    )
+        }
+        Icon(Icons.Filled.ChevronRight, contentDescription = null)
+    }
 }

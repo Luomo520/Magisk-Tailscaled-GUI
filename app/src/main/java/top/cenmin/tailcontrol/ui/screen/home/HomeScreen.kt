@@ -1,6 +1,7 @@
 package top.cenmin.tailcontrol.ui.screen.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.PeopleAlt
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -26,19 +26,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.cenmin.tailcontrol.R
 import top.cenmin.tailcontrol.core.model.BackendState
 import top.cenmin.tailcontrol.core.model.TailscaleDevice
+import top.cenmin.tailcontrol.ui.component.CompactActionButton
+import top.cenmin.tailcontrol.ui.component.CompactOutlinedButton
+import top.cenmin.tailcontrol.ui.component.CompactPageHeader
 import top.cenmin.tailcontrol.ui.component.DeviceCard
 import top.cenmin.tailcontrol.ui.component.HealthBanner
 import top.cenmin.tailcontrol.ui.component.SectionHeader
 import top.cenmin.tailcontrol.ui.component.StatusCard
-import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
-import top.yukonga.miuix.kmp.basic.SmallTopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onPeerClick: (TailscaleDevice) -> Unit,
@@ -54,10 +54,12 @@ fun HomeScreen(
 
     Scaffold(
         containerColor = MiuixTheme.colorScheme.surface,
-        topBar = {
-            SmallTopAppBar(
+    ) { padding ->
+        Column(
+            modifier = Modifier.padding(padding).fillMaxSize(),
+        ) {
+            CompactPageHeader(
                 title = stringResource(R.string.app_name),
-                subtitle = stringResource(R.string.home_subtitle),
                 actions = {
                     IconButton(onClick = onOpenAccounts) {
                         Icon(Icons.Filled.PeopleAlt, contentDescription = stringResource(R.string.nav_accounts))
@@ -67,18 +69,16 @@ fun HomeScreen(
                     }
                 },
             )
-        },
-    ) { padding ->
-        PullToRefreshBox(
-            isRefreshing = ui.isRefreshing,
-            onRefresh = viewModel::manualRefresh,
-            modifier = Modifier.padding(padding).fillMaxSize(),
-        ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 24.dp, top = 12.dp, end = 24.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+            PullToRefreshBox(
+                isRefreshing = ui.isRefreshing,
+                onRefresh = viewModel::manualRefresh,
+                modifier = Modifier.fillMaxWidth().weight(1f),
             ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
                 if (undismissedHealthCheck.isNotEmpty()) {
                     item {
                         HealthBanner(
@@ -103,7 +103,7 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Button(
+                        CompactActionButton(
                             onClick = viewModel::toggleTailscale,
                             modifier = Modifier.weight(1f),
                         ) {
@@ -114,21 +114,15 @@ fun HomeScreen(
                                     stringResource(R.string.start_tailscale),
                             )
                         }
-                        Card(
-                            modifier = Modifier.weight(1f),
+                        CompactOutlinedButton(
                             onClick = viewModel::manualRefresh,
+                            modifier = Modifier.weight(1f),
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.refresh))
-                                Text(
-                                    text = stringResource(R.string.refresh),
-                                    modifier = Modifier.padding(start = 8.dp),
-                                )
-                            }
+                            Icon(Icons.Filled.Refresh, contentDescription = stringResource(R.string.refresh))
+                            Text(
+                                text = stringResource(R.string.refresh),
+                                modifier = Modifier.padding(start = 6.dp),
+                            )
                         }
                     }
                 }
@@ -150,7 +144,7 @@ fun HomeScreen(
                 if (status.peers.isEmpty()) {
                     item {
                         Card(modifier = Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.no_devices))
+                            Text(stringResource(R.string.no_devices), modifier = Modifier.padding(14.dp))
                         }
                     }
                 } else {
@@ -161,4 +155,5 @@ fun HomeScreen(
             }
         }
     }
+}
 }

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -30,7 +29,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,12 +41,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.cenmin.tailcontrol.R
 import top.cenmin.tailcontrol.core.model.BackendState
 import top.cenmin.tailcontrol.core.model.ConflictBehavior
+import top.cenmin.tailcontrol.ui.component.CompactActionButton
+import top.cenmin.tailcontrol.ui.component.CompactOutlinedButton
+import top.cenmin.tailcontrol.ui.component.CompactPageHeader
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,153 +77,168 @@ fun DropScreen(viewModel: DropViewModel = hiltViewModel()) {
         }
     }
 
-    Scaffold(
-        topBar = { TopAppBar(title = { Text("Tailscale Drop") }) },
-    ) { padding ->
+    Scaffold {
+        padding ->
         Column(
             Modifier
                 .padding(padding)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState())
                 .fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Spacer(Modifier.height(4.dp))
-
-            if (!ui.fileCommandSupported) {
-                androidx.compose.material3.ElevatedCard(
-                    Modifier.fillMaxWidth(),
-                    colors = androidx.compose.material3.CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                    ),
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.drop_unavailable_title),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            stringResource(R.string.drop_unavailable_msg),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onErrorContainer,
-                        )
-                    }
-                }
-            }
-
-            // 1. Receive daemon
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp).fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            stringResource(R.string.file_receiver_daemon),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        )
-                        Spacer(Modifier.weight(1f))
-                        Switch(
-                            checked = ui.config.enabled,
-                            onCheckedChange = viewModel::setEnabled,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Button(onClick = { pickFolder.launch(null) }, modifier = Modifier.widthIn(min = 100.dp)) {
-                            Text(stringResource(R.string.select_path))
+            CompactPageHeader(title = "Tailscale Drop")
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (!ui.fileCommandSupported) {
+                    ElevatedCard(
+                        Modifier.fillMaxWidth(),
+                        colors = androidx.compose.material3.CardDefaults.elevatedCardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                        ),
+                    ) {
+                        Column(Modifier.padding(14.dp)) {
+                            Text(
+                                stringResource(R.string.drop_unavailable_title),
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                stringResource(R.string.drop_unavailable_msg),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                            )
                         }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        "${stringResource(R.string.current_path)}: ${ui.config.path}",
-                        style = MaterialTheme.typography.bodySmall,
-                    )
                 }
-            }
 
-            // 2. Conflict behavior
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp).fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp).fillMaxWidth()) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                stringResource(R.string.file_receiver_daemon),
+                                modifier = Modifier.weight(1f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            )
+                            Switch(
+                                checked = ui.config.enabled,
+                                onCheckedChange = viewModel::setEnabled,
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            "${stringResource(R.string.current_path)}: ${ui.config.path}",
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+                            CompactOutlinedButton(
+                                onClick = { pickFolder.launch(null) },
+                                modifier = Modifier.width(108.dp),
+                            ) { Text(stringResource(R.string.select_path), maxLines = 1) }
+                        }
+                    }
+                }
+
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.padding(14.dp).fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
                         Text(
                             stringResource(R.string.conflict_behavior),
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         )
-                        Spacer(Modifier.weight(1f))
                         ConflictDropdown(
                             current = ui.config.conflict,
                             onSelect = viewModel::setConflict,
                         )
                     }
                 }
-            }
 
-            // 3. Ping
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp).fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp).fillMaxWidth()) {
                         Text(
                             "Ping",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         )
-                        Spacer(Modifier.width(8.dp))
-                        OutlinedTextField(
-                            value = ui.pingAddress,
-                            onValueChange = viewModel::setPingAddress,
-                            modifier = Modifier.weight(1f),
-                            singleLine = true,
-                            placeholder = { Text(stringResource(R.string.ping_placeholder)) },
-                            shape = RoundedCornerShape(12.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Button(
-                            onClick = viewModel::startPing,
-                            enabled = ui.tailscaleState is BackendState.Running,
-                            modifier = Modifier.widthIn(min = 80.dp),
-                        ) { Text(stringResource(R.string.test)) }
+                        Spacer(Modifier.height(8.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            OutlinedTextField(
+                                value = ui.pingAddress,
+                                onValueChange = viewModel::setPingAddress,
+                                modifier = Modifier.weight(1f).height(56.dp),
+                                singleLine = true,
+                                placeholder = { Text(stringResource(R.string.ping_placeholder), maxLines = 1) },
+                                shape = RoundedCornerShape(12.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            CompactActionButton(
+                                onClick = viewModel::startPing,
+                                enabled = ui.tailscaleState is BackendState.Running,
+                                modifier = Modifier.width(78.dp),
+                            ) { Text(stringResource(R.string.test), maxLines = 1) }
+                        }
                     }
                 }
-            }
 
-            // 4. Fix duplicate processes
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Row(
-                    Modifier.padding(16.dp).fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.fix_duplicate_file),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Button(onClick = viewModel::openKillDialog) {
-                        Text(stringResource(R.string.execute))
-                    }
-                }
-            }
-
-            // 5. Daemon output
-            ElevatedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp).fillMaxWidth()) {
-                    Text("${stringResource(R.string.daemon_output)}:", style = MaterialTheme.typography.titleSmall)
-                    Spacer(Modifier.height(6.dp))
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(180.dp)
-                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-                            .padding(8.dp)
-                            .verticalScroll(rememberScrollState()),
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Row(
+                        Modifier.padding(14.dp).fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(daemonOutput.ifBlank { "—" }, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            stringResource(R.string.fix_duplicate_file),
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                        )
+                        CompactOutlinedButton(
+                            onClick = viewModel::openKillDialog,
+                            modifier = Modifier.width(78.dp),
+                        ) { Text(stringResource(R.string.execute), maxLines = 1) }
                     }
                 }
-            }
 
-            Text(
-                stringResource(R.string.tip),
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-            )
+                ElevatedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp).fillMaxWidth()) {
+                        Text("${stringResource(R.string.daemon_output)}:", style = MaterialTheme.typography.titleSmall)
+                        Spacer(Modifier.height(6.dp))
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(if (daemonOutput.isBlank()) 96.dp else 160.dp)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                .padding(8.dp)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            Text(daemonOutput.ifBlank { "—" }, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+
+                Text(
+                    stringResource(R.string.tip),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                )
+            }
         }
     }
 
@@ -276,7 +293,7 @@ private fun ConflictDropdown(
     val context = LocalContext.current
     val conflictBehaviorSetLabel = stringResource(R.string.conflict_behavior_set_to)
     Box {
-        Button(onClick = { expanded = true }, modifier = Modifier.widthIn(min = 100.dp)) {
+        CompactOutlinedButton(onClick = { expanded = true }, modifier = Modifier.width(108.dp)) {
             Text(
                 when (current) {
                     ConflictBehavior.Rename -> stringResource(R.string.rename)

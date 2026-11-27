@@ -42,7 +42,7 @@ fun StatusCard(
 
     Card(modifier = modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Canvas(Modifier.padding(top = 5.dp).size(12.dp)) {
@@ -58,7 +58,7 @@ fun StatusCard(
                 else stringResource(R.string.status_offline)
                 Text(
                     text = stateText,
-                    fontSize = 20.sp,
+                    fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = MiuixTheme.colorScheme.onSurface,
                 )

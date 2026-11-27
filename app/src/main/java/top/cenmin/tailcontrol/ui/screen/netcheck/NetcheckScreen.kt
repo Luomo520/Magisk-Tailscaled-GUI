@@ -6,11 +6,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,7 +21,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -28,7 +28,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -41,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.cenmin.tailcontrol.R
+import top.cenmin.tailcontrol.ui.component.CompactActionButton
+import top.cenmin.tailcontrol.ui.component.CompactPageHeader
 import top.cenmin.tailcontrol.ui.component.SectionHeader
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -54,10 +55,14 @@ fun NetcheckScreen(viewModel: NetcheckViewModel = hiltViewModel()) {
     val expanded = remember { mutableStateMapOf<Long, Boolean>() }
     val locale = LocalLocale.current.platformLocale
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.netcheck_report_title)) },
+    Scaffold { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
+        ) {
+            CompactPageHeader(
+                title = stringResource(R.string.netcheck_report_title),
                 actions = {
                     if (history.isNotEmpty()) {
                         IconButton(onClick = viewModel::clearHistory) {
@@ -66,101 +71,93 @@ fun NetcheckScreen(viewModel: NetcheckViewModel = hiltViewModel()) {
                     }
                 },
             )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-        ) {
-            Spacer(Modifier.height(8.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(horizontal = 20.dp),
             ) {
-                Button(
+                CompactActionButton(
                     onClick = viewModel::run,
                     enabled = !ui.running,
+                    modifier = Modifier.width(164.dp),
                 ) {
                     Icon(Icons.Filled.PlayArrow, contentDescription = null)
-                    Spacer(Modifier.padding(end = 8.dp))
-                    Text(stringResource(if (ui.running) R.string.loading else R.string.netcheck_run))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(if (ui.running) R.string.loading else R.string.netcheck_run), maxLines = 1)
                 }
-            }
 
-            Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
 
-            when {
-                // 当前结果占满剩余空间，内部滚动
-                ui.current.isNotBlank() -> {
-                    ElevatedCard(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                    ) {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(12.dp),
+                when {
+                    ui.current.isNotBlank() -> {
+                        ElevatedCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
                         ) {
-                            SelectionContainer {
-                                Text(ui.current, style = MaterialTheme.typography.bodySmall)
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(12.dp),
+                            ) {
+                                SelectionContainer {
+                                    Text(ui.current, style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                     }
-                }
-                // 没当前结果时，历史列表占满剩余空间
-                history.isNotEmpty() -> {
-                    SectionHeader(stringResource(R.string.netcheck_history))
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentPadding = PaddingValues(bottom = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(history, key = { it.timestampMillis }) { report ->
-                            val isOpen = expanded[report.timestampMillis] == true
-                            val time = SimpleDateFormat("yyyy-MM-dd HH:mm", locale)
-                                .format(Date(report.timestampMillis))
-                            ElevatedCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { expanded[report.timestampMillis] = !isOpen }
-                                    .animateContentSize(),
-                            ) {
-                                Column(Modifier.padding(12.dp)) {
-                                    Text(time, style = MaterialTheme.typography.titleMedium)
-                                    if (isOpen) {
-                                        Spacer(Modifier.height(6.dp))
-                                        SelectionContainer {
-                                            Text(report.raw, style = MaterialTheme.typography.bodySmall)
+                    history.isNotEmpty() -> {
+                        SectionHeader(stringResource(R.string.netcheck_history))
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 360.dp),
+                            contentPadding = PaddingValues(bottom = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(history, key = { it.timestampMillis }) { report ->
+                                val isOpen = expanded[report.timestampMillis] == true
+                                val time = SimpleDateFormat("yyyy-MM-dd HH:mm", locale)
+                                    .format(Date(report.timestampMillis))
+                                ElevatedCard(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { expanded[report.timestampMillis] = !isOpen }
+                                        .animateContentSize(),
+                                ) {
+                                    Column(Modifier.padding(12.dp)) {
+                                        Text(time, style = MaterialTheme.typography.titleMedium)
+                                        if (isOpen) {
+                                            Spacer(Modifier.height(6.dp))
+                                            SelectionContainer {
+                                                Text(report.raw, style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        } else {
+                                            Text(
+                                                report.raw.lineSequence().firstOrNull().orEmpty(),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                maxLines = 1,
+                                            )
                                         }
-                                    } else {
-                                        Text(
-                                            report.raw.lineSequence().firstOrNull().orEmpty(),
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
                                     }
                                 }
                             }
                         }
                     }
-                }
-                else -> {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            stringResource(R.string.netcheck_history_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                    else -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                stringResource(R.string.netcheck_history_empty),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                 }
             }
