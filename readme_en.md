@@ -16,10 +16,10 @@ Since I have no prior Android-development experience, the vast majority of the c
 ## Branch update
 This UI and packaging update also includes the following changes:
 
-- Applies the Miuix theme globally with a MIUI-style blue accent, neutral background, white information containers, and large-title hierarchy.
+- Applies the Miuix theme globally with a MIUI-style blue accent, neutral background, and white information containers.
 - Reduces primary navigation to Overview, Drop, Netcheck, and Settings. Accounts, logs, traffic, and advanced settings are secondary pages.
 - Reorganizes the home screen into a service-status overview, start/stop and refresh actions, a device section, and the device list.
-- Raises the release version to `2.2.0` with `versionCode` `11`.
+- Raises the release version to `2.2.1` with `versionCode` `12`, allowing an upgrade over the project-signed `2.2.0`.
 - Release APKs use a project-specific signing key. The key is kept out of this repository, and future updates must use the same key.
 
 
@@ -33,8 +33,11 @@ Compared with the original project, this branch includes the following changes:
 - Starts the network monitor when the app opens and after system boot, covering both foreground use and rebooted devices.
 - Adds the `ACCESS_NETWORK_STATE` permission and notification text in Chinese and English.
 - Removes the network-recovery dependency on restarting `tailscaled.service`, reducing the extra delay caused by a full daemon restart.
+- Changes the home page to a compact Miuix app bar and removes the extra space caused by the large-title mode.
+- Changes the peer detail page to the same compact Miuix app bar and sets the horizontal content margin to `24dp` on both pages.
+- Adjusts the home list top spacing to `12dp` and the detail page top spacing to `8dp`.
 
-The changes are limited to connection recovery after network switches. The original Tailscale controls, status views, account management, and TailDrop UI remain available through the existing flow.
+The branch keeps the original Tailscale controls, status views, account management, and TailDrop functionality while restructuring the page layout and navigation hierarchy.
 
 ## Acknowledgements
 
