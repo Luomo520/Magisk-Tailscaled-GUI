@@ -1,15 +1,9 @@
 package top.cenmin.tailcontrol.ui.nav
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,72 +27,54 @@ import top.cenmin.tailcontrol.ui.screen.settings.experimental.NavBarCustomizerSc
 import top.cenmin.tailcontrol.ui.screen.settings.experimental.NavBarCustomizerViewModel
 import top.cenmin.tailcontrol.ui.screen.settings.subnet.SubnetEditorScreen
 import top.cenmin.tailcontrol.ui.screen.traffic.TrafficScreen
+import top.yukonga.miuix.kmp.basic.NavigationBar
+import top.yukonga.miuix.kmp.basic.NavigationBarDisplayMode
+import top.yukonga.miuix.kmp.basic.NavigationBarItem
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun TailNavGraph(navController: NavHostController = rememberNavController()) {
     val navBarViewModel: NavBarCustomizerViewModel = hiltViewModel()
     val navBarUi by navBarViewModel.ui.collectAsStateWithLifecycle()
-
     val backStack by navController.currentBackStackEntryAsState()
-    val currentRoute = backStack?.destination?.route
-    val currentTop: TopLevelDestination? = TopLevelDestination.entries.firstOrNull { dest ->
-        currentRoute?.contains(dest.routeKeyword()) == true
+    val currentRoute = backStack?.destination?.route.orEmpty()
+    val currentTop = TopLevelDestination.entries.firstOrNull { dest ->
+        currentRoute.contains(dest.routeKeyword())
     }
+    val primaryDestinations = TopLevelDestination.entries.filter { it.showInBar }
+    val showBottomBar = currentTop in primaryDestinations
 
-    val barDestinations = TopLevelDestination.entries.filter { it.showInBar }
-
-    data class NavItemAnimState(
-        val targetVisible: Boolean,
-        val animatedValue: Float,
-        val shouldRender: Boolean,
-    )
-
-    val animatedStates: Map<TopLevelDestination, NavItemAnimState> =
-        barDestinations.associateWith { dest ->
-            val targetVisible = dest.name !in navBarUi.hiddenItems
-
-            val animatedValue by animateFloatAsState(
-                targetValue = if (targetVisible) 1f else 0f,
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow,
-                ),
-                label = "nav_anim_${dest.name}",
-            )
-
-            val shouldRender = targetVisible || animatedValue > 0.01f
-
-            NavItemAnimState(
-                targetVisible = targetVisible,
-                animatedValue = animatedValue,
-                shouldRender = shouldRender,
-            )
-        }
-
-    NavigationSuiteScaffold(
-        navigationSuiteItems = {
-            barDestinations.forEach { dest ->
-                val state = animatedStates[dest] ?: return@forEach
-
-                if (!state.shouldRender) return@forEach
-
-                item(
-                    selected = currentTop == dest,
-                    onClick = { navController.navigateTopLevel(dest) },
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = 0.8f + 0.2f * state.animatedValue
-                        scaleY = 0.8f + 0.2f * state.animatedValue
-                        alpha = state.animatedValue
-                    },
-                    icon = { Icon(dest.icon, contentDescription = null) },
-                    label = { Text(stringResource(dest.labelRes)) },
-                )
+    Scaffold(
+        containerColor = MiuixTheme.colorScheme.surface,
+        bottomBar = {
+            if (showBottomBar) {
+                NavigationBar(
+                    color = MiuixTheme.colorScheme.surfaceContainer,
+                    mode = NavigationBarDisplayMode.IconWithSelectedLabel,
+                ) {
+                    primaryDestinations.forEach { dest ->
+                        val visible = dest.name !in navBarUi.hiddenItems || dest in setOf(
+                            TopLevelDestination.Home,
+                            TopLevelDestination.Settings,
+                        )
+                        if (visible) {
+                            NavigationBarItem(
+                                selected = currentTop == dest,
+                                onClick = { navController.navigateTopLevel(dest) },
+                                icon = dest.icon,
+                                label = stringResource(dest.labelRes),
+                            )
+                        }
+                    }
+                }
             }
-        }
-    ) {
+        },
+    ) { paddingValues ->
         NavHost(
             navController = navController,
             startDestination = Destinations.Home,
+            modifier = Modifier.padding(paddingValues),
         ) {
             composable<Destinations.Home> {
                 HomeScreen(
@@ -153,13 +129,13 @@ fun TailNavGraph(navController: NavHostController = rememberNavController()) {
 
 private fun NavHostController.navigateTopLevel(dest: TopLevelDestination) {
     val route = when (dest) {
-        TopLevelDestination.Home     -> Destinations.Home
-        TopLevelDestination.Drop     -> Destinations.Drop
+        TopLevelDestination.Home -> Destinations.Home
+        TopLevelDestination.Drop -> Destinations.Drop
         TopLevelDestination.Settings -> Destinations.Settings
         TopLevelDestination.Accounts -> Destinations.Accounts
         TopLevelDestination.Netcheck -> Destinations.Netcheck
-        TopLevelDestination.Traffic  -> Destinations.Traffic
-        TopLevelDestination.Logs     -> Destinations.Logs
+        TopLevelDestination.Traffic -> Destinations.Traffic
+        TopLevelDestination.Logs -> Destinations.Logs
     }
     val popped = popBackStack(route = route, inclusive = false, saveState = false)
     if (!popped) {
@@ -172,11 +148,11 @@ private fun NavHostController.navigateTopLevel(dest: TopLevelDestination) {
 }
 
 private fun TopLevelDestination.routeKeyword(): String = when (this) {
-    TopLevelDestination.Home     -> "Home"
-    TopLevelDestination.Drop     -> "Drop"
+    TopLevelDestination.Home -> "Home"
+    TopLevelDestination.Drop -> "Drop"
     TopLevelDestination.Settings -> "Settings"
     TopLevelDestination.Accounts -> "Accounts"
     TopLevelDestination.Netcheck -> "Netcheck"
-    TopLevelDestination.Traffic  -> "Traffic"
-    TopLevelDestination.Logs     -> "Logs"
+    TopLevelDestination.Traffic -> "Traffic"
+    TopLevelDestination.Logs -> "Logs"
 }

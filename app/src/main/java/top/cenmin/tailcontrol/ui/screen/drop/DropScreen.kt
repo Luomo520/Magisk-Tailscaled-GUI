@@ -56,6 +56,7 @@ fun DropScreen(viewModel: DropViewModel = hiltViewModel()) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val daemonOutput by viewModel.daemonOutput.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val pathSelectedLabel = stringResource(R.string.path_selected)
 
     LaunchedEffect(ui.errorToast) {
         ui.errorToast?.let {
@@ -70,7 +71,7 @@ fun DropScreen(viewModel: DropViewModel = hiltViewModel()) {
         if (uri != null) {
             val path = uri.path?.replace("/tree/primary:", "/sdcard/") ?: return@rememberLauncherForActivityResult
             viewModel.setPath(path)
-            Toast.makeText(context, "${context.getString(R.string.path_selected)}: $path", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "$pathSelectedLabel: $path", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -273,6 +274,7 @@ private fun ConflictDropdown(
 ) {
     var expanded by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val conflictBehaviorSetLabel = stringResource(R.string.conflict_behavior_set_to)
     Box {
         Button(onClick = { expanded = true }, modifier = Modifier.widthIn(min = 100.dp)) {
             Text(
@@ -297,7 +299,7 @@ private fun ConflictDropdown(
                         expanded = false
                         Toast.makeText(
                             context,
-                            "${context.getString(R.string.conflict_behavior_set_to)}: $label",
+                            "$conflictBehaviorSetLabel: $label",
                             Toast.LENGTH_SHORT,
                         ).show()
                     },

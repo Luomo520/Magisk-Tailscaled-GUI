@@ -10,8 +10,8 @@ plugins {
 
 android {
     namespace = "top.cenmin.tailcontrol"
-    compileSdk = 36
-    buildToolsVersion = "36.0.0"
+    compileSdk = 37
+    buildToolsVersion = "37.0.0"
 
     defaultConfig {
         applicationId = "top.cenmin.tailcontrol"
@@ -22,11 +22,11 @@ android {
         val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         val shortSha = System.getenv("GITHUB_SHA")?.take(7) ?: "unknown"
 
-        versionCode = 10
+        versionCode = 11
         versionName = if (isCI && buildNumber != null) {
-            "2.1.1-dev.${buildNumber}.${shortSha}"
+            "2.2.0-dev.${buildNumber}.${shortSha}"
         } else {
-            "2.1.1"
+            "2.2.0"
         }
 
         vectorDrawables { useSupportLibrary = true }
@@ -148,4 +148,7 @@ dependencies {
     implementation(libs.libsu.service)
 
     implementation(libs.timber)
+
+    // Miuix 0.9.1 matches this project's Kotlin 2.3.21 toolchain.
+    implementation(libs.miuix.ui)
 }

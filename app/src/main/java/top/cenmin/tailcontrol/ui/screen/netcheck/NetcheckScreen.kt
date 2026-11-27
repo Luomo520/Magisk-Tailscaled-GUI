@@ -35,6 +35,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -51,6 +52,7 @@ fun NetcheckScreen(viewModel: NetcheckViewModel = hiltViewModel()) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
     val expanded = remember { mutableStateMapOf<Long, Boolean>() }
+    val locale = LocalLocale.current.platformLocale
 
     Scaffold(
         topBar = {
@@ -122,7 +124,7 @@ fun NetcheckScreen(viewModel: NetcheckViewModel = hiltViewModel()) {
                     ) {
                         items(history, key = { it.timestampMillis }) { report ->
                             val isOpen = expanded[report.timestampMillis] == true
-                            val time = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+                            val time = SimpleDateFormat("yyyy-MM-dd HH:mm", locale)
                                 .format(Date(report.timestampMillis))
                             ElevatedCard(
                                 modifier = Modifier

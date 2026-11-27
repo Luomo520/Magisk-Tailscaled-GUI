@@ -37,7 +37,7 @@ enum class TopLevelDestination(
     Home(Icons.Filled.Home, R.string.nav_home, true),
     Drop(Icons.AutoMirrored.Filled.Send, R.string.nav_drop, true),
     Netcheck(Icons.Filled.NetworkCheck, R.string.nav_netcheck, true),
-    Traffic(Icons.Filled.Analytics, R.string.nav_traffic, true),
+    Traffic(Icons.Filled.Analytics, R.string.nav_traffic, false),
     Settings(Icons.Filled.Settings, R.string.nav_settings, true),
     Accounts(Icons.Filled.PeopleAlt, R.string.nav_accounts, false),
     Logs(Icons.AutoMirrored.Filled.Article, R.string.nav_logs, false),
