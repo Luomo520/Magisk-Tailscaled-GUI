@@ -2,6 +2,7 @@ package top.cenmin.tailcontrol.core.data
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import timber.log.Timber
 import top.cenmin.tailcontrol.core.model.AccountItem
 import top.cenmin.tailcontrol.core.model.BackendState
 import top.cenmin.tailcontrol.core.model.DnsStatus
@@ -91,6 +92,17 @@ class TailscaleRepository @Inject constructor(
     }
 
     suspend fun set(args: String): CommandResult = shell.exec("tailscale set ${args.trim()}".trim())
+
+    suspend fun debugRebind() {
+        try {
+            val result = shell.exec("tailscale debug rebind")
+            if (!result.ok) {
+                Timber.w("tailscale debug rebind failed: %s", result.text)
+            }
+        } catch (error: Exception) {
+            Timber.w(error, "tailscale debug rebind failed")
+        }
+    }
 
     suspend fun daemonStart(): CommandResult = shell.exec("tailscaled.service start")
     suspend fun daemonStop(): CommandResult = shell.exec("tailscaled.service stop")

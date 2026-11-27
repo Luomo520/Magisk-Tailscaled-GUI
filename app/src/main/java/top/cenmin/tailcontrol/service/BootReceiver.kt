@@ -3,6 +3,7 @@ package top.cenmin.tailcontrol.service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,8 @@ class BootReceiver : BroadcastReceiver() {
                 "android.intent.action.QUICKBOOT_POWERON",
             )
         ) return
+
+        ContextCompat.startForegroundService(context, Intent(context, NetworkRebindService::class.java))
 
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {

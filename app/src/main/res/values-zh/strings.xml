@@ -275,4 +275,8 @@
     <string name="dns_enabled">已启用</string>
     <string name="dns_disabled">已禁用</string>
 
+    <string name="network_rebind_channel_name">网络切换监听</string>
+    <string name="network_rebind_notification_title">TailControl 网络监听</string>
+    <string name="network_rebind_notification_text">正在监听默认网络以重新绑定 Tailscale</string>
+
 </resources>

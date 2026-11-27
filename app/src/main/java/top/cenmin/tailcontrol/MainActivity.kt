@@ -2,6 +2,7 @@ package top.cenmin.tailcontrol
 
 import android.Manifest
 import android.app.AlertDialog
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -9,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -17,6 +19,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import top.cenmin.tailcontrol.core.data.PreferencesRepository
+import top.cenmin.tailcontrol.service.NetworkRebindService
 import top.cenmin.tailcontrol.ui.component.UpdateDialog
 import top.cenmin.tailcontrol.ui.nav.TailNavGraph
 import top.cenmin.tailcontrol.ui.screen.settings.UpdateViewModel
@@ -43,6 +46,8 @@ class MainActivity : ComponentActivity() {
                 .show()
             return
         }
+
+        ContextCompat.startForegroundService(this, Intent(this, NetworkRebindService::class.java))
 
         if (Build.VERSION.SDK_INT >= 33) {
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)

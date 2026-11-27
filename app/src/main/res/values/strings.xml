@@ -277,4 +277,8 @@
     <string name="dns_enabled">enabled</string>
     <string name="dns_disabled">disabled</string>
 
+    <string name="network_rebind_channel_name">Network change monitor</string>
+    <string name="network_rebind_notification_title">TailControl network monitor</string>
+    <string name="network_rebind_notification_text">Monitoring the default network for Tailscale rebinds</string>
+
 </resources>
