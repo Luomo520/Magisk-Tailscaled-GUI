@@ -9,6 +9,21 @@
 ## 项目简介
 
 Magisk-Tailscaled-GUI 是一个基于 Kotlin 开发的 Android 应用程序，为 Magisk-Tailscaled 提供图形化控制界面和 TailDrop 功能。由于本人没有安卓开发基础，该软件是在ChatGPT帮助下生成，可能存在不稳定性。
+## 本分支更新
+
+本分支基于原版 `ArchChen1/Magisk-Tailscaled-GUI`，针对 Android 在 Wi-Fi、移动网络或其他默认网络之间切换时 Tailscale 连接恢复较慢的问题进行了修复。
+
+与原版相比，本分支包含以下变化：
+
+- 新增 `NetworkRebindService` 前台服务，监听 Android 默认网络变化。
+- 网络切换后延迟约 300 毫秒执行 `tailscale debug rebind`，让 Tailscale 重新绑定当前网络接口。
+- 对连续网络回调进行去抖，并串行执行重绑定，避免切换过程中重复并发调用。
+- 应用打开和系统启动时启动网络监听服务，覆盖前台使用和设备重启后的场景。
+- 使用 `ACCESS_NETWORK_STATE` 权限读取网络变化，并增加对应的中英文通知文本。
+- 网络切换恢复路径不再依赖重启 `tailscaled.service`，减少服务重启带来的额外等待。
+
+本分支的改动集中在网络切换后的连接恢复流程，原版的 Tailscale 控制、状态查看、账户管理和 TailDrop 界面保持原有使用方式。
+
 ## 致谢
 
 - [@1orz](https://github.com/1orz) - v2.0 完整重构
