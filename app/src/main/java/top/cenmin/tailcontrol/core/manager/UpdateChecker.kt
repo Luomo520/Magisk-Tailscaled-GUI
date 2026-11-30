@@ -66,7 +66,7 @@ class UpdateChecker @Inject constructor(
     fun openReleasesPage() {
         val intent = Intent(
             Intent.ACTION_VIEW,
-            "https://github.com/ArchChen1/Magisk-Tailscaled-GUI/releases/latest".toUri()
+            "https://github.com/Luomo520/Magisk-Tailscaled-GUI/releases/latest".toUri()
         )
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)

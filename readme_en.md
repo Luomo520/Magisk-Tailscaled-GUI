@@ -66,7 +66,7 @@ The branch keeps the original Tailscale controls, status views, account manageme
 
 ### Steps
 
-1. Download the latest APK from the [Releases](https://github.com/ArchChen1/Magisk-Tailscaled-GUI/releases) page  
+1. Download the latest APK from the [Releases](https://github.com/Luomo520/Magisk-Tailscaled-GUI/releases) page
 2. Install the APK  
 3. Grant root permission when prompted
 

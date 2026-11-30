@@ -70,7 +70,7 @@ Magisk-Tailscaled-GUI 是一个基于 Kotlin 开发的 Android 应用程序，�
 
 ### 安装步骤
 
-1. 在 [Releases](https://github.com/ArchChen1/Magisk-Tailscaled-GUI/releases) 页面下载最新 APK
+1. 在 [Releases](https://github.com/Luomo520/Magisk-Tailscaled-GUI/releases) 页面下载最新 APK
 2. 安装 APK 文件
 3. 授予 root 权限
 
