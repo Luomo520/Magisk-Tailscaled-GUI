@@ -25,7 +25,7 @@ class UpdateChecker @Inject constructor(
         isLenient = true
     }
 
-    private val GITHUB_API_URL = "https://api.github.com/repos/ArchChen1/Magisk-Tailscaled-GUI/releases/latest"
+    private val GITHUB_API_URL = "https://api.github.com/repos/Luomo520/Magisk-Tailscaled-GUI/releases/latest"
 
     suspend fun checkUpdate(): Result<CheckUpdateResult> = withContext(Dispatchers.IO) {
         try {
