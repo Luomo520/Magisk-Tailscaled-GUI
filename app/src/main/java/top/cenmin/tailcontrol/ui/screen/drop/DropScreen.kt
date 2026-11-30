@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,17 +19,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,9 +41,16 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import top.cenmin.tailcontrol.R
 import top.cenmin.tailcontrol.core.model.BackendState
 import top.cenmin.tailcontrol.core.model.ConflictBehavior
-import top.cenmin.tailcontrol.ui.component.CompactActionButton
 import top.cenmin.tailcontrol.ui.component.CompactOutlinedButton
 import top.cenmin.tailcontrol.ui.component.CompactPageHeader
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Switch
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,16 +77,16 @@ fun DropScreen(viewModel: DropViewModel = hiltViewModel()) {
         }
     }
 
-    Scaffold {
-        padding ->
+    Scaffold(
+        containerColor = MiuixTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0),
+    ) { _ ->
         Column(
-            Modifier
-                .padding(padding)
-                .fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
         ) {
             CompactPageHeader(title = "Tailscale Drop")
             Column(
-                Modifier
+                modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
@@ -94,149 +94,191 @@ fun DropScreen(viewModel: DropViewModel = hiltViewModel()) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (!ui.fileCommandSupported) {
-                    ElevatedCard(
-                        Modifier.fillMaxWidth(),
-                        colors = androidx.compose.material3.CardDefaults.elevatedCardColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                        ),
-                    ) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(14.dp)) {
                             Text(
-                                stringResource(R.string.drop_unavailable_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                text = stringResource(R.string.drop_unavailable_title),
+                                fontWeight = FontWeight.SemiBold,
+                                color = MiuixTheme.colorScheme.error,
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                stringResource(R.string.drop_unavailable_msg),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                text = stringResource(R.string.drop_unavailable_msg),
+                                fontSize = MiuixTheme.textStyles.body1.fontSize,
+                                color = MiuixTheme.colorScheme.onSurfaceSecondary,
                             )
                         }
                     }
                 }
 
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp).fillMaxWidth()) {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(
-                                stringResource(R.string.file_receiver_daemon),
+                                text = stringResource(R.string.file_receiver_daemon),
                                 modifier = Modifier.weight(1f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                fontWeight = FontWeight.SemiBold,
+                                color = MiuixTheme.colorScheme.onSurface,
                             )
                             Switch(
                                 checked = ui.config.enabled,
                                 onCheckedChange = viewModel::setEnabled,
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(
-                            "${stringResource(R.string.current_path)}: ${ui.config.path}",
+                            text = stringResource(R.string.current_path),
+                            fontSize = MiuixTheme.textStyles.body1.fontSize,
+                            color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                        )
+                        Text(
+                            text = ui.config.path,
+                            modifier = Modifier.padding(top = 2.dp),
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.bodySmall,
+                            fontSize = MiuixTheme.textStyles.body1.fontSize,
+                            color = MiuixTheme.colorScheme.onSurface,
                         )
-                        Spacer(Modifier.height(8.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 10.dp),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
                             CompactOutlinedButton(
                                 onClick = { pickFolder.launch(null) },
-                                modifier = Modifier.width(108.dp),
-                            ) { Text(stringResource(R.string.select_path), maxLines = 1) }
+                                modifier = Modifier.width(104.dp),
+                            ) {
+                                Text(stringResource(R.string.select_path), maxLines = 1)
+                            }
                         }
                     }
                 }
 
-                ElevatedCard(Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.padding(14.dp).fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp).fillMaxWidth()) {
                         Text(
-                            stringResource(R.string.conflict_behavior),
-                            modifier = Modifier.weight(1f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            text = stringResource(R.string.conflict_behavior),
+                            fontWeight = FontWeight.SemiBold,
+                            color = MiuixTheme.colorScheme.onSurface,
                         )
-                        ConflictDropdown(
-                            current = ui.config.conflict,
-                            onSelect = viewModel::setConflict,
-                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            ConflictDropdown(
+                                current = ui.config.conflict,
+                                onSelect = viewModel::setConflict,
+                            )
+                        }
                     }
                 }
 
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp).fillMaxWidth()) {
                         Text(
-                            "Ping",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            text = "Ping",
+                            fontWeight = FontWeight.SemiBold,
+                            color = MiuixTheme.colorScheme.onSurface,
                         )
-                        Spacer(Modifier.height(8.dp))
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            OutlinedTextField(
+                            TextField(
                                 value = ui.pingAddress,
                                 onValueChange = viewModel::setPingAddress,
-                                modifier = Modifier.weight(1f).height(56.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(48.dp),
+                                label = stringResource(R.string.ping_placeholder),
+                                useLabelAsPlaceholder = true,
                                 singleLine = true,
-                                placeholder = { Text(stringResource(R.string.ping_placeholder), maxLines = 1) },
-                                shape = RoundedCornerShape(12.dp),
                             )
                             Spacer(Modifier.width(8.dp))
-                            CompactActionButton(
+                            Button(
                                 onClick = viewModel::startPing,
                                 enabled = ui.tailscaleState is BackendState.Running,
-                                modifier = Modifier.width(78.dp),
-                            ) { Text(stringResource(R.string.test), maxLines = 1) }
+                                modifier = Modifier.width(72.dp),
+                                minWidth = 0.dp,
+                                minHeight = 40.dp,
+                                insideMargin = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp),
+                            ) {
+                                Text(stringResource(R.string.test), maxLines = 1)
+                            }
                         }
                     }
                 }
 
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                Card(modifier = Modifier.fillMaxWidth()) {
                     Row(
-                        Modifier.padding(14.dp).fillMaxWidth(),
+                        modifier = Modifier.padding(14.dp).fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            stringResource(R.string.fix_duplicate_file),
+                            text = stringResource(R.string.fix_duplicate_file),
                             modifier = Modifier.weight(1f),
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                            fontWeight = FontWeight.SemiBold,
+                            color = MiuixTheme.colorScheme.onSurface,
                         )
+                        Spacer(Modifier.width(10.dp))
                         CompactOutlinedButton(
                             onClick = viewModel::openKillDialog,
-                            modifier = Modifier.width(78.dp),
-                        ) { Text(stringResource(R.string.execute), maxLines = 1) }
+                            modifier = Modifier.width(72.dp),
+                        ) {
+                            Text(stringResource(R.string.execute), maxLines = 1)
+                        }
                     }
                 }
 
-                ElevatedCard(Modifier.fillMaxWidth()) {
+                Card(modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(14.dp).fillMaxWidth()) {
-                        Text("${stringResource(R.string.daemon_output)}:", style = MaterialTheme.typography.titleSmall)
-                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            text = stringResource(R.string.daemon_output),
+                            fontWeight = FontWeight.SemiBold,
+                            color = MiuixTheme.colorScheme.onSurface,
+                        )
                         Box(
-                            Modifier
+                            modifier = Modifier
                                 .fillMaxWidth()
-                                .height(if (daemonOutput.isBlank()) 96.dp else 160.dp)
-                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+                                .padding(top = 8.dp)
+                                .height(if (daemonOutput.isBlank()) 72.dp else 148.dp)
+                                .border(
+                                    width = 1.dp,
+                                    color = MiuixTheme.colorScheme.outline,
+                                    shape = RoundedCornerShape(10.dp),
+                                )
                                 .padding(8.dp)
                                 .verticalScroll(rememberScrollState()),
                         ) {
-                            Text(daemonOutput.ifBlank { "—" }, style = MaterialTheme.typography.bodySmall)
+                            Text(
+                                text = daemonOutput.ifBlank { "—" },
+                                fontSize = MiuixTheme.textStyles.body1.fontSize,
+                                color = MiuixTheme.colorScheme.onSurfaceSecondary,
+                            )
                         }
                     }
                 }
 
                 Text(
-                    stringResource(R.string.tip),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = stringResource(R.string.tip),
+                    fontSize = MiuixTheme.textStyles.body1.fontSize,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 2.dp, bottom = 8.dp),
                 )
             }
         }
@@ -252,10 +294,16 @@ fun DropScreen(viewModel: DropViewModel = hiltViewModel()) {
                         .fillMaxWidth()
                         .height(220.dp)
                         .verticalScroll(rememberScrollState()),
-                ) { Text(ui.pingOutput) }
+                ) {
+                    Text(ui.pingOutput)
+                }
             },
             confirmButton = {
-                Button(onClick = if (ui.isPinging) viewModel::stopPing else viewModel::closePingDialog) {
+                Button(
+                    onClick = if (ui.isPinging) viewModel::stopPing else viewModel::closePingDialog,
+                    minWidth = 0.dp,
+                    minHeight = 40.dp,
+                ) {
                     Text(if (ui.isPinging) stringResource(R.string.cancel) else stringResource(R.string.done))
                 }
             },
@@ -274,12 +322,20 @@ fun DropScreen(viewModel: DropViewModel = hiltViewModel()) {
             text = { Text(stringResource(textRes)) },
             confirmButton = {
                 TextButton(
+                    text = stringResource(if (ui.processCount == 0) R.string.done else R.string.confirm),
                     onClick = if (ui.processCount == 0) viewModel::dismissKillDialog else viewModel::confirmKillProcesses,
-                ) { Text(stringResource(if (ui.processCount == 0) R.string.done else R.string.confirm)) }
+                )
             },
             dismissButton = if (ui.processCount > 0) {
-                { TextButton(onClick = viewModel::dismissKillDialog) { Text(stringResource(R.string.cancel)) } }
-            } else null,
+                {
+                    TextButton(
+                        text = stringResource(R.string.cancel),
+                        onClick = viewModel::dismissKillDialog,
+                    )
+                }
+            } else {
+                null
+            },
         )
     }
 }
@@ -300,6 +356,7 @@ private fun ConflictDropdown(
                     ConflictBehavior.Skip -> stringResource(R.string.skip)
                     ConflictBehavior.Overwrite -> stringResource(R.string.overwrite)
                 },
+                maxLines = 1,
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

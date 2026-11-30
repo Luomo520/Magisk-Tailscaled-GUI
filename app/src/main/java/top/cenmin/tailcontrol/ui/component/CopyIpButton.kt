@@ -8,8 +8,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
+import top.yukonga.miuix.kmp.basic.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -28,8 +27,7 @@ fun CopyIpButton(
     IconButton(
         onClick = { doCopy(context, ip, label = "Tailscale IP", toast = ip?.let { "$toastTpl $it" }) },
         enabled = !ip.isNullOrBlank(),
-        modifier = modifier,
-        colors = IconButtonDefaults.iconButtonColors(),
+        modifier = modifier.size(36.dp),
     ) {
         Icon(
             imageVector = Icons.Filled.ContentCopy,
@@ -51,8 +49,7 @@ fun CopyTextButton(
     IconButton(
         onClick = { doCopy(context, text, label = label, toast = copiedToast) },
         enabled = !text.isNullOrBlank(),
-        modifier = modifier,
-        colors = IconButtonDefaults.iconButtonColors(),
+        modifier = modifier.size(36.dp),
     ) {
         Icon(
             imageVector = Icons.Filled.ContentCopy,

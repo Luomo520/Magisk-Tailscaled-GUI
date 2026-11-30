@@ -19,7 +19,7 @@ This UI and packaging update also includes the following changes:
 - Applies the Miuix theme globally with a MIUI-style blue accent, neutral background, and white information containers.
 - Reduces primary navigation to Overview, Drop, Netcheck, and Settings. Accounts, logs, traffic, and advanced settings are secondary pages.
 - Reorganizes the home screen into a service-status overview, start/stop and refresh actions, a device section, and the device list.
-- Raises the release version to `2.3.0` with `versionCode` `13`, allowing an upgrade over the project-signed `2.2.1`.
+- Raises the release version to `2.4.0` with `versionCode` `14`, allowing an upgrade over the project-signed `2.3.0`.
 - Release APKs use a project-specific signing key. The key is kept out of this repository, and future updates must use the same key.
 
 
@@ -33,8 +33,8 @@ Compared with the original project, this branch includes the following changes:
 - Starts the network monitor when the app opens and after system boot, covering both foreground use and rebooted devices.
 - Adds the `ACCESS_NETWORK_STATE` permission and notification text in Chinese and English.
 - Removes the network-recovery dependency on restarting `tailscaled.service`, reducing the extra delay caused by a full daemon restart.
-- Changes the home page to a compact Miuix app bar and removes the extra space caused by the large-title mode.
-- Changes the peer detail page to the same compact Miuix app bar and sets the horizontal content margin to `24dp` on both pages.
+- Rebuilds the four main pages with compact Miuix headers and removes repeated system-bar insets that caused excessive top whitespace.
+- Rebuilds the peer detail page with compact Miuix information cards and uses a `20dp` horizontal content margin on the home and detail pages.
 - Uses a compact page header on all four main pages, keeping the single-line title area around `48dp` of content height.
 - Standardizes primary action buttons at `42dp` high with smaller horizontal padding.
 - Allows Settings checkbox labels to wrap to two lines so long flag descriptions stay inside the card.

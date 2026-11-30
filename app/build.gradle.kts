@@ -22,11 +22,11 @@ android {
         val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         val shortSha = System.getenv("GITHUB_SHA")?.take(7) ?: "unknown"
 
-        versionCode = 13
+        versionCode = 14
         versionName = if (isCI && buildNumber != null) {
-            "2.3.0-dev.${buildNumber}.${shortSha}"
+            "2.4.0-dev.${buildNumber}.${shortSha}"
         } else {
-            "2.3.0"
+            "2.4.0"
         }
 
         vectorDrawables { useSupportLibrary = true }
